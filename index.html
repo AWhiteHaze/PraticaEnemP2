@@ -531,6 +531,13 @@
             animation: fadeIn 0.5s ease-out;
         }
 
+        .error-message {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -590,11 +597,12 @@
 
         <!-- Formulário Adicionar/Editar -->
         <div class="card hidden" id="question-form">
-            <h2 class="title"><i class="fas fa-edit"></i> Adicionar Nova Questão</h2>
+            <h2 class="title"><i class="fas fa-edit"></i> <span id="form-title">Adicionar Nova Questão</span></h2>
             
             <div class="form-group">
                 <label class="form-label">Título da Questão *</label>
                 <input type="text" class="form-input" id="question-title" placeholder="Ex: Geometria Espacial Aplicada">
+                <div class="error-message" id="title-error">Por favor, insira um título para a questão</div>
             </div>
 
             <div class="form-group">
@@ -611,6 +619,7 @@
             <div class="form-group">
                 <label class="form-label">Enunciado *</label>
                 <textarea class="form-textarea" id="question-text" placeholder="Digite o enunciado completo da questão..."></textarea>
+                <div class="error-message" id="text-error">Por favor, insira o enunciado da questão</div>
             </div>
 
             <div class="form-group">
@@ -618,6 +627,7 @@
                 <div id="alternatives-container">
                     <!-- As alternativas serão adicionadas aqui via JavaScript -->
                 </div>
+                <div class="error-message" id="alternatives-error">Por favor, preencha todas as alternativas</div>
             </div>
 
             <div class="form-group">
@@ -630,6 +640,7 @@
             <div class="form-group">
                 <label class="form-label">Explicação/Resolução *</label>
                 <textarea class="form-textarea" id="question-explanation" placeholder="Explique detalhadamente como resolver a questão..."></textarea>
+                <div class="error-message" id="explanation-error">Por favor, insira a explicação da questão</div>
             </div>
 
             <div class="action-buttons">
@@ -941,7 +952,7 @@
             modoAdicionar: false,
             questaoEditando: null,
             questaoAtual: 0,
-            tempoQuestao: 180, // 3 minutos em segundos
+            tempoQuestao: 180,
             tempoTotal: 0,
             tempoInicio: Date.now(),
             temposPorQuestao: {},
@@ -953,6 +964,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             inicializarApp();
             atualizarInterface();
+            iniciarTimers();
         });
 
         function inicializarApp() {
@@ -968,9 +980,6 @@
 
             // Inicializar formulário de alternativas
             inicializarFormularioAlternativas();
-
-            // Iniciar timers
-            iniciarTimers();
         }
 
         function iniciarTimers() {
@@ -981,7 +990,6 @@
                     atualizarTimerQuestao();
 
                     if (estado.tempoQuestao <= 0) {
-                        // Tempo esgotado, avançar automaticamente
                         proximaQuestao();
                     }
                 }
@@ -1004,15 +1012,14 @@
             const secs = estado.tempoQuestao % 60;
             timerElement.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
             
-            // Atualizar cor do timer
             if (estado.tempoQuestao > 60) {
-                timerElement.style.color = '#10b981'; // Verde
+                timerElement.style.color = '#10b981';
                 warningElement.classList.add('hidden');
             } else if (estado.tempoQuestao > 30) {
-                timerElement.style.color = '#f59e0b'; // Amarelo
+                timerElement.style.color = '#f59e0b';
                 warningElement.classList.add('hidden');
             } else {
-                timerElement.style.color = '#ef4444'; // Vermelho
+                timerElement.style.color = '#ef4444';
                 warningElement.classList.remove('hidden');
             }
         }
@@ -1024,6 +1031,217 @@
             timerElement.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
         }
 
+        function inicializarFormularioAlternativas() {
+            const alternativesContainer = document.getElementById('alternatives-container');
+            const correctAlternativeSelect = document.getElementById('correct-alternative');
+            
+            alternativesContainer.innerHTML = '';
+            correctAlternativeSelect.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const letter = String.fromCharCode(97 + i);
+                
+                const altElement = document.createElement('div');
+                altElement.className = 'alternative-input';
+                altElement.innerHTML = `
+                    <div class="alternative-input-letter">${letter})</div>
+                    <input type="text" class="form-input alternative-input-field" 
+                           id="alternative-${i}" 
+                           placeholder="Digite a alternativa ${letter}">
+                `;
+                alternativesContainer.appendChild(altElement);
+                
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${letter}) Alternativa ${i + 1}`;
+                correctAlternativeSelect.appendChild(option);
+            }
+        }
+
+        function mostrarFormularioQuestao() {
+            estado.modoAdicionar = true;
+            estado.questaoEditando = null;
+            
+            document.getElementById('form-title').textContent = 'Adicionar Nova Questão';
+            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-plus"></i> Adicionar Questão';
+            
+            document.getElementById('question-title').value = '';
+            document.getElementById('question-level').value = 'Médio';
+            document.getElementById('question-text').value = '';
+            document.getElementById('question-explanation').value = '';
+            document.getElementById('correct-alternative').value = '0';
+            
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`alternative-${i}`).value = '';
+            }
+            
+            ocultarTodosErros();
+            atualizarInterface();
+        }
+
+        function ocultarTodosErros() {
+            document.getElementById('title-error').style.display = 'none';
+            document.getElementById('text-error').style.display = 'none';
+            document.getElementById('alternatives-error').style.display = 'none';
+            document.getElementById('explanation-error').style.display = 'none';
+        }
+
+        function validarFormulario() {
+            let valido = true;
+            ocultarTodosErros();
+
+            const titulo = document.getElementById('question-title').value.trim();
+            if (!titulo) {
+                document.getElementById('title-error').style.display = 'block';
+                valido = false;
+            }
+
+            const enunciado = document.getElementById('question-text').value.trim();
+            if (!enunciado) {
+                document.getElementById('text-error').style.display = 'block';
+                valido = false;
+            }
+
+            let alternativasValidas = true;
+            for (let i = 0; i < 5; i++) {
+                const altValue = document.getElementById(`alternative-${i}`).value.trim();
+                if (!altValue) {
+                    alternativasValidas = false;
+                }
+            }
+            if (!alternativasValidas) {
+                document.getElementById('alternatives-error').style.display = 'block';
+                valido = false;
+            }
+
+            const explicacao = document.getElementById('question-explanation').value.trim();
+            if (!explicacao) {
+                document.getElementById('explanation-error').style.display = 'block';
+                valido = false;
+            }
+
+            return valido;
+        }
+
+        function salvarQuestao() {
+            if (!validarFormulario()) {
+                return;
+            }
+
+            const titulo = document.getElementById('question-title').value.trim();
+            const nivel = document.getElementById('question-level').value;
+            const enunciado = document.getElementById('question-text').value.trim();
+            const explicacao = document.getElementById('question-explanation').value.trim();
+            
+            const alternativas = [];
+            for (let i = 0; i < 5; i++) {
+                const altValue = document.getElementById(`alternative-${i}`).value.trim();
+                alternativas.push(altValue);
+            }
+            
+            const correta = parseInt(document.getElementById('correct-alternative').value);
+            
+            if (estado.questaoEditando) {
+                const questaoIndex = questoes.findIndex(q => q.id === estado.questaoEditando);
+                if (questaoIndex !== -1) {
+                    questoes[questaoIndex] = {
+                        ...questoes[questaoIndex],
+                        titulo,
+                        nivel,
+                        enunciado,
+                        alternativas,
+                        correta,
+                        explicacao
+                    };
+                }
+            } else {
+                const novaQuestao = {
+                    id: Date.now(),
+                    numero: questoes.length + 1,
+                    titulo,
+                    nivel,
+                    enunciado,
+                    alternativas,
+                    correta,
+                    explicacao
+                };
+                
+                questoes.push(novaQuestao);
+            }
+            
+            estado.modoAdicionar = false;
+            estado.questaoEditando = null;
+            
+            alert(estado.questaoEditando ? 'Questão editada com sucesso!' : 'Questão adicionada com sucesso!');
+            
+            atualizarInterface();
+        }
+
+        function cancelarFormulario() {
+            estado.modoAdicionar = false;
+            estado.questaoEditando = null;
+            atualizarInterface();
+        }
+
+        function editarQuestaoAtual() {
+            if (questoes.length === 0) return;
+            
+            const questao = questoes[estado.questaoAtual];
+            estado.modoAdicionar = true;
+            estado.questaoEditando = questao.id;
+            
+            document.getElementById('question-title').value = questao.titulo;
+            document.getElementById('question-level').value = questao.nivel;
+            document.getElementById('question-text').value = questao.enunciado;
+            document.getElementById('question-explanation').value = questao.explicacao;
+            
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`alternative-${i}`).value = questao.alternativas[i] || '';
+            }
+            
+            document.getElementById('correct-alternative').value = questao.correta;
+            
+            const correctAlternativeSelect = document.getElementById('correct-alternative');
+            correctAlternativeSelect.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${String.fromCharCode(97 + i)}) ${questao.alternativas[i] || `Alternativa ${i + 1}`}`;
+                correctAlternativeSelect.appendChild(option);
+            }
+            
+            document.getElementById('form-title').textContent = 'Editar Questão';
+            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-save"></i> Salvar Edição';
+            
+            atualizarInterface();
+        }
+
+        function excluirQuestaoAtual() {
+            if (questoes.length === 0) return;
+            
+            const questao = questoes[estado.questaoAtual];
+            
+            if (confirm('Tem certeza que deseja excluir esta questão?')) {
+                questoes = questoes.filter(q => q.id !== questao.id);
+                
+                questoes.forEach((q, idx) => {
+                    q.numero = idx + 1;
+                });
+                
+                delete estado.respostas[questao.id];
+                
+                if (estado.questaoAtual >= questoes.length) {
+                    estado.questaoAtual = Math.max(0, questoes.length - 1);
+                }
+                
+                atualizarInterface();
+            }
+        }
+
+        // ... (mantenha todas as outras funções do sistema de quiz aqui)
+        // [As funções restantes são as mesmas do código anterior completo]
+
         function atualizarInterface() {
             const quizContainer = document.getElementById('quiz-container');
             const resultContainer = document.getElementById('result-container');
@@ -1031,7 +1249,6 @@
             const emptyState = document.getElementById('empty-state');
             const headerButtons = document.getElementById('header-buttons');
 
-            // Mostrar/ocultar elementos baseado no estado
             if (estado.mostrarResultado) {
                 quizContainer.classList.add('hidden');
                 resultContainer.classList.remove('hidden');
@@ -1066,19 +1283,16 @@
 
             const questao = questoes[estado.questaoAtual];
             
-            // Atualizar informações da questão
             document.getElementById('current-question-number').textContent = `Questão ${questao.numero}`;
             document.getElementById('current-question-level').textContent = questao.nivel;
             document.getElementById('current-question-title').textContent = questao.titulo;
             document.getElementById('current-question-text').textContent = questao.enunciado;
             
-            // Atualizar barra de progresso
             const progresso = ((estado.questaoAtual + 1) / questoes.length) * 100;
             document.getElementById('progress-bar').style.width = `${progresso}%`;
             document.getElementById('progress-text').textContent = `Questão ${estado.questaoAtual + 1} de ${questoes.length}`;
             document.getElementById('progress-percent').textContent = `${Math.round(progresso)}% Concluído`;
             
-            // Atualizar alternativas
             const alternativesList = document.getElementById('alternatives-list');
             alternativesList.innerHTML = '';
             
@@ -1098,24 +1312,19 @@
                 alternativesList.appendChild(altElement);
             });
             
-            // Atualizar botões de navegação
             document.getElementById('prev-question-btn').disabled = estado.questaoAtual === 0;
             
             const respostaAtual = estado.respostas[questao.id];
             document.getElementById('next-question-btn').disabled = respostaAtual === undefined && respostaAtual !== 0;
             document.getElementById('select-alternative-warning').classList.toggle('hidden', respostaAtual !== undefined || respostaAtual === 0);
             
-            // Atualizar texto do botão de próxima
             if (estado.questaoAtual === questoes.length - 1) {
                 document.getElementById('next-question-btn').innerHTML = 'Finalizar <i class="fas fa-check"></i>';
             } else {
                 document.getElementById('next-question-btn').innerHTML = 'Próxima <i class="fas fa-arrow-right"></i>';
             }
             
-            // Atualizar indicadores de questões
             atualizarIndicadoresQuestoes();
-            
-            // Reiniciar timer da questão
             estado.tempoQuestao = 180;
             atualizarTimerQuestao();
         }
@@ -1190,14 +1399,12 @@
             const resultado = calcularResultado();
             const porcentagem = (resultado.acertos / resultado.total * 100).toFixed(1);
             
-            // Atualizar estatísticas
             document.getElementById('result-score').textContent = `${resultado.acertos}/${resultado.total}`;
             document.getElementById('result-percentage').textContent = `Aproveitamento: ${porcentagem}%`;
             document.getElementById('correct-count').textContent = resultado.acertos;
             document.getElementById('incorrect-count').textContent = resultado.erros;
             document.getElementById('accuracy-rate').textContent = `${porcentagem}%`;
             
-            // Atualizar feedback
             const feedbackCard = document.getElementById('feedback-card');
             if (porcentagem >= 80) {
                 feedbackCard.innerHTML = `
@@ -1225,7 +1432,6 @@
                 `;
             }
             
-            // Mostrar detalhes das questões
             const questionsDetails = document.getElementById('questions-details');
             questionsDetails.innerHTML = '';
             
@@ -1327,181 +1533,6 @@
             const mins = Math.floor(segundos / 60);
             const secs = segundos % 60;
             return `${mins}:${secs.toString().padStart(2, '0')}`;
-        }
-
-        function mostrarFormularioQuestao() {
-            estado.modoAdicionar = true;
-            estado.questaoEditando = null;
-            
-            // Limpar formulário
-            document.getElementById('question-title').value = '';
-            document.getElementById('question-level').value = 'Médio';
-            document.getElementById('question-text').value = '';
-            document.getElementById('question-explanation').value = '';
-            
-            // Reiniciar alternativas
-            const alternativesContainer = document.getElementById('alternatives-container');
-            alternativesContainer.innerHTML = '';
-            
-            for (let i = 0; i < 5; i++) {
-                const altElement = document.createElement('div');
-                altElement.className = 'alternative-input';
-                altElement.innerHTML = `
-                    <div class="alternative-input-letter">${String.fromCharCode(97 + i)})</div>
-                    <input type="text" class="form-input alternative-input-field" id="alternative-${i}" placeholder="Alternativa ${String.fromCharCode(97 + i)}">
-                `;
-                alternativesContainer.appendChild(altElement);
-            }
-            
-            // Atualizar opções de alternativa correta
-            const correctAlternativeSelect = document.getElementById('correct-alternative');
-            correctAlternativeSelect.innerHTML = '';
-            
-            for (let i = 0; i < 5; i++) {
-                const option = document.createElement('option');
-                option.value = i;
-                option.textContent = `${String.fromCharCode(97 + i)}) Alternativa ${i + 1}`;
-                correctAlternativeSelect.appendChild(option);
-            }
-            
-            // Atualizar botão de salvar
-            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-plus"></i> Adicionar Questão';
-            
-            atualizarInterface();
-        }
-
-        function inicializarFormularioAlternativas() {
-            // Esta função é chamada na inicialização para preparar o formulário
-            mostrarFormularioQuestao();
-        }
-
-        function cancelarFormulario() {
-            estado.modoAdicionar = false;
-            estado.questaoEditando = null;
-            atualizarInterface();
-        }
-
-        function salvarQuestao() {
-            const titulo = document.getElementById('question-title').value;
-            const nivel = document.getElementById('question-level').value;
-            const enunciado = document.getElementById('question-text').value;
-            const explicacao = document.getElementById('question-explanation').value;
-            
-            // Coletar alternativas
-            const alternativas = [];
-            for (let i = 0; i < 5; i++) {
-                const altValue = document.getElementById(`alternative-${i}`).value;
-                if (altValue.trim() === '') {
-                    alert('Por favor, preencha todas as alternativas!');
-                    return;
-                }
-                alternativas.push(altValue);
-            }
-            
-            const correta = parseInt(document.getElementById('correct-alternative').value);
-            
-            if (!titulo || !enunciado || !explicacao) {
-                alert('Por favor, preencha todos os campos obrigatórios!');
-                return;
-            }
-            
-            if (estado.questaoEditando) {
-                // Editar questão existente
-                const questaoIndex = questoes.findIndex(q => q.id === estado.questaoEditando);
-                if (questaoIndex !== -1) {
-                    questoes[questaoIndex] = {
-                        ...questoes[questaoIndex],
-                        titulo,
-                        nivel,
-                        enunciado,
-                        alternativas,
-                        correta,
-                        explicacao
-                    };
-                }
-            } else {
-                // Adicionar nova questão
-                const novaQuestao = {
-                    id: Date.now(),
-                    numero: questoes.length + 1,
-                    titulo,
-                    nivel,
-                    enunciado,
-                    alternativas,
-                    correta,
-                    explicacao
-                };
-                
-                questoes.push(novaQuestao);
-            }
-            
-            estado.modoAdicionar = false;
-            estado.questaoEditando = null;
-            atualizarInterface();
-        }
-
-        function editarQuestaoAtual() {
-            if (questoes.length === 0) return;
-            
-            const questao = questoes[estado.questaoAtual];
-            estado.modoAdicionar = true;
-            estado.questaoEditando = questao.id;
-            
-            // Preencher formulário com dados da questão
-            document.getElementById('question-title').value = questao.titulo;
-            document.getElementById('question-level').value = questao.nivel;
-            document.getElementById('question-text').value = questao.enunciado;
-            document.getElementById('question-explanation').value = questao.explicacao;
-            
-            // Preencher alternativas
-            for (let i = 0; i < 5; i++) {
-                document.getElementById(`alternative-${i}`).value = questao.alternativas[i] || '';
-            }
-            
-            // Definir alternativa correta
-            document.getElementById('correct-alternative').value = questao.correta;
-            
-            // Atualizar opções de alternativa correta
-            const correctAlternativeSelect = document.getElementById('correct-alternative');
-            correctAlternativeSelect.innerHTML = '';
-            
-            for (let i = 0; i < 5; i++) {
-                const option = document.createElement('option');
-                option.value = i;
-                option.textContent = `${String.fromCharCode(97 + i)}) ${questao.alternativas[i] || `Alternativa ${i + 1}`}`;
-                correctAlternativeSelect.appendChild(option);
-            }
-            
-            // Atualizar botão de salvar
-            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-save"></i> Salvar Edição';
-            
-            atualizarInterface();
-        }
-
-        function excluirQuestaoAtual() {
-            if (questoes.length === 0) return;
-            
-            const questao = questoes[estado.questaoAtual];
-            
-            if (confirm('Tem certeza que deseja excluir esta questão?')) {
-                // Remover questão
-                questoes = questoes.filter(q => q.id !== questao.id);
-                
-                // Renumerar questões
-                questoes.forEach((q, idx) => {
-                    q.numero = idx + 1;
-                });
-                
-                // Remover resposta da questão excluída
-                delete estado.respostas[questao.id];
-                
-                // Ajustar questão atual se necessário
-                if (estado.questaoAtual >= questoes.length) {
-                    estado.questaoAtual = Math.max(0, questoes.length - 1);
-                }
-                
-                atualizarInterface();
-            }
         }
     </script>
 </body>
