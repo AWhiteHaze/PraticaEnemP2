@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz ENEM 2025 - Matemática</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0e7ff, #f3e8ff, #fce7f3);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            transform: translateY(-5px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .timer-container {
+            text-align: center;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .timer-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        .timer {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, var(--success), #34d399);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(to right, var(--danger), #f87171);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, var(--gray), #9ca3af);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: var(--gray-light);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .question-number {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .question-level {
+            background-color: #ede9fe;
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .question-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            white-space: pre-line;
+        }
+
+        .alternatives {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .alternative {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .alternative:hover {
+            background-color: #f8fafc;
+            border-color: var(--primary);
+        }
+
+        .alternative.selected {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .alternative-letter {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .alternative-text {
+            flex: 1;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .navigation .btn {
+            flex: 1;
+        }
+
+        .question-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .question-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .question-indicator.current {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .question-indicator.answered {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .question-indicator.unanswered {
+            background-color: var(--gray-light);
+            color: var(--gray);
+        }
+
+        .result-container {
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 16px;
+            color: var(--warning);
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .result-percentage {
+            font-size: 1.5rem;
+            color: var(--gray);
+            margin-bottom: 24px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card.success {
+            background-color: #d1fae5;
+            border: 2px solid #a7f3d0;
+        }
+
+        .stat-card.danger {
+            background-color: #fee2e2;
+            border: 2px solid #fecaca;
+        }
+
+        .stat-card.info {
+            background-color: #dbeafe;
+            border: 2px solid #bfdbfe;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .feedback-card {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin: 24px 0;
+            text-align: center;
+        }
+
+        .feedback-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .feedback-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feedback-text {
+            font-size: 1.1rem;
+        }
+
+        .question-detail {
+            margin-bottom: 24px;
+            padding: 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .question-detail.correct {
+            background-color: #d1fae5;
+            border: 2px solid #a7f3d0;
+        }
+
+        .question-detail.incorrect {
+            background-color: #fee2e2;
+            border: 2px solid #fecaca;
+        }
+
+        .question-detail.unanswered {
+            background-color: #f3f4f6;
+            border: 2px solid #e5e7eb;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .question-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .question-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation {
+            background-color: #dbeafe;
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .alternative-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .alternative-input-letter {
+            background-color: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .alternative-input-field {
+            flex: 1;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-light);
+            margin-bottom: 16px;
+        }
+
+        .empty-title {
+            font-size: 1.8rem;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .empty-text {
+            color: var(--gray);
+            margin-bottom: 24px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="card">
+            <div class="header">
+                <div>
+                    <h1 class="title"><i class="fas fa-book-open"></i> Quiz ENEM 2025</h1>
+                    <p class="subtitle">Matemática - Pratique e Conquiste sua Aprovação! 🎯</p>
+                </div>
+                
+                <div id="header-buttons">
+                    <div class="timer-container">
+                        <div class="timer-label">Tempo Total</div>
+                        <div class="timer" id="total-timer">0:00</div>
+                    </div>
+                    <button class="btn btn-primary" id="add-question-btn">
+                        <i class="fas fa-plus"></i> Nova Questão
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulário Adicionar/Editar -->
+        <div class="card hidden" id="question-form">
+            <h2 class="title"><i class="fas fa-edit"></i> Adicionar Nova Questão</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Título da Questão *</label>
+                <input type="text" class="form-input" id="question-title" placeholder="Ex: Geometria Espacial Aplicada">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nível de Dificuldade</label>
+                <select class="form-select" id="question-level">
+                    <option>Fácil</option>
+                    <option>Fácil/Médio</option>
+                    <option selected>Médio</option>
+                    <option>Médio/Difícil</option>
+                    <option>Difícil</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Enunciado *</label>
+                <textarea class="form-textarea" id="question-text" placeholder="Digite o enunciado completo da questão..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Alternativas (a-e) *</label>
+                <div id="alternatives-container">
+                    <!-- As alternativas serão adicionadas aqui via JavaScript -->
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Alternativa Correta *</label>
+                <select class="form-select" id="correct-alternative">
+                    <!-- As opções serão preenchidas via JavaScript -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Explicação/Resolução *</label>
+                <textarea class="form-textarea" id="question-explanation" placeholder="Explique detalhadamente como resolver a questão..."></textarea>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="save-question-btn">
+                    <i class="fas fa-plus"></i> Adicionar Questão
+                </button>
+                <button class="btn btn-secondary" id="cancel-form-btn">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </div>
+
+        <!-- Resultado Final -->
+        <div class="card hidden" id="result-container">
+            <div class="result-container">
+                <div class="result-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <h2 class="title">Resultado Final</h2>
+                <div class="result-score" id="result-score">0/0</div>
+                <div class="result-percentage" id="result-percentage">0%</div>
+                
+                <div class="stats-container">
+                    <div class="stat-card success">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-value" id="correct-count">0</div>
+                        <div class="stat-label">Acertos</div>
+                    </div>
+                    
+                    <div class="stat-card danger">
+                        <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                        <div class="stat-value" id="incorrect-count">0</div>
+                        <div class="stat-label">Erros</div>
+                    </div>
+                    
+                    <div class="stat-card info">
+                        <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                        <div class="stat-value" id="accuracy-rate">0%</div>
+                        <div class="stat-label">Taxa de Acerto</div>
+                    </div>
+                </div>
+
+                <div class="feedback-card" id="feedback-card">
+                    <div class="feedback-emoji">📚💪🔥</div>
+                    <h3 class="feedback-title">NÃO DESISTA!</h3>
+                    <p class="feedback-text">Revise os conteúdos básicos e pratique muito. O sucesso vem com dedicação!</p>
+                </div>
+
+                <button class="btn btn-primary" id="restart-quiz-btn">
+                    <i class="fas fa-redo"></i> Fazer Novamente
+                </button>
+            </div>
+
+            <div class="mt-6">
+                <h3 class="title"><i class="fas fa-chart-bar"></i> Análise Detalhada por Questão</h3>
+                <div id="questions-details">
+                    <!-- Os detalhes das questões serão adicionados aqui via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Modo Quiz - Questão por Questão -->
+        <div id="quiz-container">
+            <!-- Barra de Progresso -->
+            <div class="card">
+                <div class="header">
+                    <span class="timer-label" id="progress-text">Questão 1 de 15</span>
+                    <span class="timer-label" id="progress-percent">7% Concluído</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar" style="width: 7%"></div>
+                </div>
+            </div>
+
+            <!-- Timer da Questão -->
+            <div class="card">
+                <div class="timer-container">
+                    <div class="timer-label"><i class="fas fa-clock"></i> Tempo Restante</div>
+                    <div class="timer" id="question-timer">3:00</div>
+                    <p class="timer-label hidden" id="time-warning">⚠️ Tempo acabando!</p>
+                </div>
+            </div>
+
+            <!-- Questão Atual -->
+            <div class="card">
+                <div class="header">
+                    <div>
+                        <div class="question-number" id="current-question-number">Questão 1</div>
+                        <span class="question-level" id="current-question-level">Médio</span>
+                        <h3 class="question-title" id="current-question-title">Carregando...</h3>
+                    </div>
+                    
+                    <div>
+                        <button class="btn btn-outline" id="edit-question-btn">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn btn-outline" id="delete-question-btn">
+                            <i class="fas fa-trash"></i> Excluir
+                        </button>
+                    </div>
+                </div>
+
+                <p class="question-text" id="current-question-text">Carregando questão...</p>
+
+                <div class="alternatives" id="alternatives-list">
+                    <!-- As alternativas serão adicionadas aqui via JavaScript -->
+                </div>
+
+                <div class="navigation">
+                    <button class="btn btn-secondary" id="prev-question-btn" disabled>
+                        <i class="fas fa-arrow-left"></i> Anterior
+                    </button>
+                    <button class="btn btn-primary" id="next-question-btn" disabled>
+                        Próxima <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <p class="timer-label text-center hidden" id="select-alternative-warning">
+                    ⚠️ Selecione uma alternativa para continuar
+                </p>
+            </div>
+
+            <!-- Indicador de Questões Respondidas -->
+            <div class="card">
+                <h4 class="timer-label text-center">Progresso das Questões</h4>
+                <div class="question-indicators" id="question-indicators">
+                    <!-- Os indicadores serão adicionados aqui via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div class="card hidden" id="empty-state">
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h3 class="empty-title">Nenhuma questão cadastrada</h3>
+                <p class="empty-text">Clique em "Nova Questão" para começar seu treinamento!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados das questões - TODAS AS 15 QUESTÕES COMPLETAS
+        let questoes = [
+            {
+                id: 1,
+                numero: 1,
+                titulo: "Análise de Dados e Média",
+                nivel: "Médio",
+                enunciado: "Uma empresa de delivery analisou o tempo médio de entrega (em minutos) durante uma semana:\n\nSeg: 32 | Ter: 28 | Qua: 35 | Qui: 30 | Sex: 45 | Sáb: 52 | Dom: 48\n\nA empresa estabeleceu uma meta: o tempo médio semanal não pode ultrapassar 38 minutos. Para não perder um bônus, ela precisa reduzir o tempo de entrega dos dois dias mais demorados. Considerando que ela conseguirá reduzir igualmente o tempo desses dois dias, qual deve ser, no mínimo, essa redução em cada dia?",
+                alternativas: ["3 minutos", "4 minutos", "5 minutos", "6 minutos", "7 minutos"],
+                correta: 2,
+                explicacao: "Soma atual: 32+28+35+30+45+52+48 = 270 min\nMédia atual: 270/7 ≈ 38,6 min\nPara média ≤ 38 min: 38×7 = 266 min (máximo)\nOs dois maiores dias: Sábado (52) e Domingo (48)\nReduzindo 5 min em cada: 52-5=47 e 48-5=43\nNova soma: 270-10 = 260 min\nNova média: 260/7 ≈ 37,1 min ✓"
+            },
+            {
+                id: 2,
+                numero: 2,
+                titulo: "Geometria Espacial Aplicada",
+                nivel: "Médio",
+                enunciado: "Um arquiteto precisa calcular a quantidade de tinta necessária para pintar um reservatório cilíndrico de água. O reservatório tem 3 metros de raio e 8 metros de altura. Sabe-se que cada lata de tinta cobre 50 m² e o arquiteto deve pintar apenas a superfície lateral externa e a tampa superior (a base inferior fica no chão).\n\nConsiderando π = 3, quantas latas de tinta, no mínimo, serão necessárias?",
+                alternativas: ["3 latas", "4 latas", "5 latas", "6 latas", "7 latas"],
+                correta: 1,
+                explicacao: "Área lateral do cilindro: 2πrh = 2×3×3×8 = 144 m²\nÁrea da tampa (círculo): πr² = 3×3² = 27 m²\nÁrea total a pintar: 144 + 27 = 171 m²\nNúmero de latas: 171 ÷ 50 = 3,42\nComo não vendemos fração de lata: 4 latas ✓"
+            },
+            {
+                id: 3,
+                numero: 3,
+                titulo: "Matemática Financeira",
+                nivel: "Médio/Difícil",
+                enunciado: "Um comerciante compra produtos por R$ 80,00 a unidade. Ele deseja ter um lucro líquido de 25% sobre o preço de custo após dar um desconto de 20% no preço de venda. Por qual valor ele deve anunciar cada produto?",
+                alternativas: ["R$ 100,00", "R$ 112,50", "R$ 120,00", "R$ 125,00", "R$ 133,33"],
+                correta: 3,
+                explicacao: "Custo: R$ 80,00\nLucro desejado: 25% de 80 = R$ 20,00\nPreço final desejado (após desconto): 80 + 20 = R$ 100,00\nSe o preço anunciado é x, após 20% de desconto: 0,8x = 100\nResolvendo: x = 100 ÷ 0,8 = R$ 125,00 ✓\nVerificação: 125 × 0,8 = 100 (preço pago) → lucro = 100-80 = 20 (25% de 80)"
+            },
+            {
+                id: 4,
+                numero: 4,
+                titulo: "Interpretação de Gráfico e Proporcionalidade",
+                nivel: "Médio",
+                enunciado: "O gráfico mostra o consumo de água (em m³) de uma residência durante 6 meses:\n\nJan: 8 m³ | Fev: 6 m³ | Mar: 12 m³ | Abr: 10 m³ | Mai: 8 m³ | Jun: 14 m³\n\nA tarifa de água tem as seguintes faixas:\n• Até 10 m³: R$ 3,50 por m³\n• De 11 a 20 m³: R$ 5,00 por m³\n• Acima de 20 m³: R$ 7,50 por m³\n\nQual foi o gasto total com água nos meses de março e junho?",
+                alternativas: ["R$ 92,00", "R$ 100,00", "R$ 112,00", "R$ 122,00", "R$ 130,00"],
+                correta: 1,
+                explicacao: "Março (12 m³):\n• Primeiros 10 m³: 10 × 3,50 = R$ 35,00\n• Próximos 2 m³: 2 × 5,00 = R$ 10,00\n• Total março: R$ 45,00\n\nJunho (14 m³):\n• Primeiros 10 m³: 10 × 3,50 = R$ 35,00\n• Próximos 4 m³: 4 × 5,00 = R$ 20,00\n• Total junho: R$ 55,00\n\nGasto total: 45 + 55 = R$ 100,00 ✓"
+            },
+            {
+                id: 5,
+                numero: 5,
+                titulo: "Probabilidade Contextualizada",
+                nivel: "Médio",
+                enunciado: "Em um concurso público, há 180 candidatos inscritos, sendo 75 homens e 105 mulheres. Desses candidatos, 60% dos homens e 40% das mulheres são aprovados na primeira fase. Escolhendo aleatoriamente um candidato aprovado, qual a probabilidade de que seja uma mulher?",
+                alternativas: ["35%", "42%", "48%", "52%", "58%"],
+                correta: 2,
+                explicacao: "Homens aprovados: 60% de 75 = 0,6 × 75 = 45\nMulheres aprovadas: 40% de 105 = 0,4 × 105 = 42\nTotal de aprovados: 45 + 42 = 87\n\nProbabilidade de ser mulher (dado que foi aprovado):\nP = 42/87 = 0,4828... ≈ 48% ✓"
+            },
+            {
+                id: 6,
+                numero: 6,
+                titulo: "Teorema de Pitágoras Aplicado",
+                nivel: "Fácil/Médio",
+                enunciado: "Um drone precisa voar de um ponto A até um ponto B. O drone está inicialmente a 60 metros ao norte e 80 metros a leste do ponto B. Para economizar bateria, o piloto decide fazer o drone voar em linha reta até o destino. Quantos metros o drone percorrerá?",
+                alternativas: ["90 metros", "100 metros", "110 metros", "120 metros", "140 metros"],
+                correta: 1,
+                explicacao: "Temos um triângulo retângulo:\n• Cateto 1 (norte): 60 metros\n• Cateto 2 (leste): 80 metros\n• Hipotenusa (linha reta): ?\n\nAplicando Pitágoras: d² = 60² + 80²\nd² = 3.600 + 6.400\nd² = 10.000\nd = 100 metros ✓"
+            },
+            {
+                id: 7,
+                numero: 7,
+                titulo: "Porcentagem e Variação Percentual",
+                nivel: "Médio",
+                enunciado: "O preço de um produto aumentou 20% em janeiro e depois diminuiu 20% em fevereiro. Em relação ao preço inicial, o preço final do produto:",
+                alternativas: ["permaneceu o mesmo", "aumentou 4%", "diminuiu 4%", "diminuiu 2%", "aumentou 2%"],
+                correta: 2,
+                explicacao: "Preço inicial: R$ 100,00 (exemplo)\nApós aumento de 20%: 100 × 1,20 = R$ 120,00\nApós redução de 20%: 120 × 0,80 = R$ 96,00\n\nVariação final: (96 - 100) / 100 = -4%\nPortanto, o preço diminuiu 4% ✓\n\nOBS: Aumentar 20% e depois diminuir 20% NÃO cancela!"
+            },
+            {
+                id: 8,
+                numero: 8,
+                titulo: "Regra de Três Composta",
+                nivel: "Médio",
+                enunciado: "Uma editora imprime livros em sua gráfica. Sabe-se que 5 máquinas, trabalhando 8 horas por dia, imprimem 2.400 livros em 6 dias. A editora recebeu um pedido urgente e precisa imprimir 4.000 livros em 5 dias. Se as máquinas trabalharem 10 horas por día, quantas máquinas serão necessárias?",
+                alternativas: ["6 máquinas", "7 máquinas", "8 máquinas", "9 máquinas", "10 máquinas"],
+                correta: 2,
+                explicacao: "Montando a proporção:\n5 máq × 8h × 6 dias / 2400 livros = x máq × 10h × 5 dias / 4000 livros\n\n5 × 8 × 6 × 4000 = x × 10 × 5 × 2400\n960.000 = 120.000x\nx = 8 máquinas ✓\n\nMais livros (+), menos dias (-), mais horas/dia (+) = mais máquinas"
+            },
+            {
+                id: 9,
+                numero: 9,
+                titulo: "Sequências e Progressões Aritméticas",
+                nivel: "Médio/Difícil",
+                enunciado: "Uma academia oferece planos mensais com a seguinte regra de desconto progressivo: o primeiro mês custa R$ 120,00, e a cada mês subsequente o cliente recebe um desconto de R$ 8,00 em relação ao mês anterior, até atingir o valor mínimo de R$ 80,00, que se mantém daí em diante.\n\nQuanto um cliente pagará ao total se permanecer na academia por 12 meses?",
+                alternativas: ["R$ 1.080,00", "R$ 1.120,00", "R$ 1.200,00", "R$ 1.240,00", "R$ 1.280,00"],
+                correta: 0,
+                explicacao: "Sequência de preços:\nMês 1: R$ 120,00\nMês 2: R$ 112,00\nMês 3: R$ 104,00\nMês 4: R$ 96,00\nMês 5: R$ 88,00\nMês 6: R$ 80,00 (mínimo atingido)\nMeses 7-12: R$ 80,00 cada\n\nSoma dos 6 primeiros (PA): (120+80)×6/2 = 600\nMeses 7-12: 80×6 = 480\nTotal: 600 + 480 = R$ 1.080,00 ✓"
+            },
+            {
+                id: 10,
+                numero: 10,
+                titulo: "Área e Perímetro Aplicados",
+                nivel: "Médio",
+                enunciado: "Um paisagista vai instalar grama em um jardim retangular de 12 metros por 8 metros, mas deixará sem grama uma área circular no centro, com raio de 2 metros, onde será construída uma fonte. Considerando π = 3, qual será a área coberta por grama?",
+                alternativas: ["84 m²", "88 m²", "92 m²", "96 m²", "100 m²"],
+                correta: 0,
+                explicacao: "Área do retângulo: 12 × 8 = 96 m²\nÁrea do círculo (fonte): π × r² = 3 × 2² = 3 × 4 = 12 m²\n\nÁrea com grama = Área retângulo - Área círculo\nÁrea com grama = 96 - 12 = 84 m² ✓"
+            },
+            {
+                id: 11,
+                numero: 11,
+                titulo: "Função de 1º Grau",
+                nivel: "Médio",
+                enunciado: "Um aplicativo de transporte cobra uma taxa fixa de R$ 5,00 mais R$ 2,50 por quilômetro rodado. Um passageiro pagou R$ 32,50 pela corrida. Quantos quilômetros ele percorreu?",
+                alternativas: ["9 km", "10 km", "11 km", "12 km", "13 km"],
+                correta: 2,
+                explicacao: "Função: f(x) = 5 + 2,5x\nOnde x = quilômetros percorridos\n\nTemos: 5 + 2,5x = 32,50\n2,5x = 32,50 - 5\n2,5x = 27,50\nx = 27,50 ÷ 2,5\nx = 11 km ✓"
+            },
+            {
+                id: 12,
+                numero: 12,
+                titulo: "Estatística: Mediana e Interpretação",
+                nivel: "Fácil/Médio",
+                enunciado: "As idades dos 9 funcionários de uma pequena empresa são: 22, 25, 28, 30, 32, 35, 38, 42, 55 anos. O proprietário, que tem 60 anos, também trabalha na empresa. Com a inclusão do proprietário, o que acontece com a mediana das idades?",
+                alternativas: ["Aumenta 1 ano", "Aumenta 1,5 anos", "Aumenta 2 anos", "Permanece igual", "Diminui 1 ano"],
+                correta: 1,
+                explicacao: "Idades originais (9 valores): 22, 25, 28, 30, 32, 35, 38, 42, 55\nMediana original = 5º valor = 32 anos\n\nCom o proprietário (10 valores): 22, 25, 28, 30, 32, 35, 38, 42, 55, 60\nMediana nova = média dos dois valores centrais (5º e 6º)\nMediana nova = (32 + 35) / 2 = 33,5 anos\n\nVariação: 33,5 - 32 = 1,5 anos de aumento ✓"
+            },
+            {
+                id: 13,
+                numero: 13,
+                titulo: "Volume e Capacidade",
+                nivel: "Médio",
+                enunciado: "Uma piscina tem formato de paralelepípedo com dimensões 10 m × 5 m × 1,5 m. O proprietário deseja enchê-la até 90% de sua capacidade. Sabendo que 1 m³ = 1.000 litros, quantos litros de água serão necessários?",
+                alternativas: ["60.750 litros", "65.250 litros", "67.500 litros", "70.000 litros", "75.000 litros"],
+                correta: 2,
+                explicacao: "Volume da piscina: V = comprimento × largura × altura\nV = 10 × 5 × 1,5 = 75 m³\n\n90% da capacidade: 75 × 0,9 = 67,5 m³\n\nConvertendo para litros: 67,5 × 1.000 = 67.500 litros ✓"
+            },
+            {
+                id: 14,
+                numero: 14,
+                titulo: "Proporcionalidade e Razão",
+                nivel: "Fácil/Médio",
+                enunciado: "Três sócios investiram em um negócio. Ana investiu R$ 30.000, Bruno investiu R$ 45.000 e Carlos investiu R$ 60.000. Após um ano, o lucro de R$ 81.000 será dividido proporcionalmente aos investimentos. Quanto cada um receberá?",
+                alternativas: [
+                    "Ana: R$ 18.000 | Bruno: R$ 27.000 | Carlos: R$ 36.000",
+                    "Ana: R$ 20.000 | Bruno: R$ 30.000 | Carlos: R$ 31.000",
+                    "Ana: R$ 27.000 | Bruno: R$ 27.000 | Carlos: R$ 27.000",
+                    "Ana: R$ 15.000 | Bruno: R$ 30.000 | Carlos: R$ 36.000",
+                    "Ana: R$ 21.000 | Bruno: R$ 28.000 | Carlos: R$ 32.000"
+                ],
+                correta: 0,
+                explicacao: "Total investido: 30.000 + 45.000 + 60.000 = 135.000\n\nProporção de cada um:\nAna: 30.000/135.000 = 30/135\nBruno: 45.000/135.000 = 45/135\nCarlos: 60.000/135.000 = 60/135\n\nDivisão do lucro:\nAna: (30/135) × 81.000 = R$ 18.000 ✓\nBruno: (45/135) × 81.000 = R$ 27.000 ✓\nCarlos: (60/135) × 81.000 = R$ 36.000 ✓"
+            },
+            {
+                id: 15,
+                numero: 15,
+                titulo: "Combinatória Simples",
+                nivel: "Médio",
+                enunciado: "Uma pizzaria oferece pizzas com até 3 sabores diferentes. No cardápio há 8 sabores disponíveis. Um cliente quer pedir uma pizza com exatamente 3 sabores diferentes. De quantas maneiras distintas ele pode fazer esse pedido?",
+                alternativas: ["24", "56", "84", "168", "336"],
+                correta: 1,
+                explicacao: "Como a ordem dos sabores não importa, usamos COMBINAÇÃO:\nC(8,3) = 8! / (3! × 5!)\nC(8,3) = (8 × 7 × 6) / (3 × 2 × 1)\nC(8,3) = 336 / 6\nC(8,3) = 56 maneiras diferentes ✓\n\nNÃO é permutação porque escolher (Calabresa, Mussarela, Frango) é a mesma pizza que (Frango, Calabresa, Mussarela)."
+            }
+        ];
+
+        // Estado da aplicação
+        let estado = {
+            respostas: {},
+            mostrarResultado: false,
+            modoAdicionar: false,
+            questaoEditando: null,
+            questaoAtual: 0,
+            tempoQuestao: 180, // 3 minutos em segundos
+            tempoTotal: 0,
+            tempoInicio: Date.now(),
+            temposPorQuestao: {},
+            timerQuestao: null,
+            timerTotal: null
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarApp();
+            atualizarInterface();
+        });
+
+        function inicializarApp() {
+            // Configurar event listeners
+            document.getElementById('add-question-btn').addEventListener('click', mostrarFormularioQuestao);
+            document.getElementById('cancel-form-btn').addEventListener('click', cancelarFormulario);
+            document.getElementById('save-question-btn').addEventListener('click', salvarQuestao);
+            document.getElementById('prev-question-btn').addEventListener('click', voltarQuestao);
+            document.getElementById('next-question-btn').addEventListener('click', proximaQuestao);
+            document.getElementById('restart-quiz-btn').addEventListener('click', reiniciarQuiz);
+            document.getElementById('edit-question-btn').addEventListener('click', editarQuestaoAtual);
+            document.getElementById('delete-question-btn').addEventListener('click', excluirQuestaoAtual);
+
+            // Inicializar formulário de alternativas
+            inicializarFormularioAlternativas();
+
+            // Iniciar timers
+            iniciarTimers();
+        }
+
+        function iniciarTimers() {
+            // Timer da questão atual
+            estado.timerQuestao = setInterval(() => {
+                if (!estado.mostrarResultado && !estado.modoAdicionar && estado.questaoAtual < questoes.length) {
+                    estado.tempoQuestao--;
+                    atualizarTimerQuestao();
+
+                    if (estado.tempoQuestao <= 0) {
+                        // Tempo esgotado, avançar automaticamente
+                        proximaQuestao();
+                    }
+                }
+            }, 1000);
+
+            // Timer total
+            estado.timerTotal = setInterval(() => {
+                if (!estado.mostrarResultado && !estado.modoAdicionar) {
+                    estado.tempoTotal = Math.floor((Date.now() - estado.tempoInicio) / 1000);
+                    atualizarTimerTotal();
+                }
+            }, 1000);
+        }
+
+        function atualizarTimerQuestao() {
+            const timerElement = document.getElementById('question-timer');
+            const warningElement = document.getElementById('time-warning');
+            
+            const mins = Math.floor(estado.tempoQuestao / 60);
+            const secs = estado.tempoQuestao % 60;
+            timerElement.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            
+            // Atualizar cor do timer
+            if (estado.tempoQuestao > 60) {
+                timerElement.style.color = '#10b981'; // Verde
+                warningElement.classList.add('hidden');
+            } else if (estado.tempoQuestao > 30) {
+                timerElement.style.color = '#f59e0b'; // Amarelo
+                warningElement.classList.add('hidden');
+            } else {
+                timerElement.style.color = '#ef4444'; // Vermelho
+                warningElement.classList.remove('hidden');
+            }
+        }
+
+        function atualizarTimerTotal() {
+            const timerElement = document.getElementById('total-timer');
+            const mins = Math.floor(estado.tempoTotal / 60);
+            const secs = estado.tempoTotal % 60;
+            timerElement.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function atualizarInterface() {
+            const quizContainer = document.getElementById('quiz-container');
+            const resultContainer = document.getElementById('result-container');
+            const questionForm = document.getElementById('question-form');
+            const emptyState = document.getElementById('empty-state');
+            const headerButtons = document.getElementById('header-buttons');
+
+            // Mostrar/ocultar elementos baseado no estado
+            if (estado.mostrarResultado) {
+                quizContainer.classList.add('hidden');
+                resultContainer.classList.remove('hidden');
+                questionForm.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                headerButtons.classList.add('hidden');
+                mostrarResultado();
+            } else if (estado.modoAdicionar) {
+                quizContainer.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+                questionForm.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                headerButtons.classList.add('hidden');
+            } else if (questoes.length === 0) {
+                quizContainer.classList.add('hidden');
+                resultContainer.classList.add('hidden');
+                questionForm.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                headerButtons.classList.remove('hidden');
+            } else {
+                quizContainer.classList.remove('hidden');
+                resultContainer.classList.add('hidden');
+                questionForm.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                headerButtons.classList.remove('hidden');
+                mostrarQuestaoAtual();
+            }
+        }
+
+        function mostrarQuestaoAtual() {
+            if (questoes.length === 0) return;
+
+            const questao = questoes[estado.questaoAtual];
+            
+            // Atualizar informações da questão
+            document.getElementById('current-question-number').textContent = `Questão ${questao.numero}`;
+            document.getElementById('current-question-level').textContent = questao.nivel;
+            document.getElementById('current-question-title').textContent = questao.titulo;
+            document.getElementById('current-question-text').textContent = questao.enunciado;
+            
+            // Atualizar barra de progresso
+            const progresso = ((estado.questaoAtual + 1) / questoes.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progresso}%`;
+            document.getElementById('progress-text').textContent = `Questão ${estado.questaoAtual + 1} de ${questoes.length}`;
+            document.getElementById('progress-percent').textContent = `${Math.round(progresso)}% Concluído`;
+            
+            // Atualizar alternativas
+            const alternativesList = document.getElementById('alternatives-list');
+            alternativesList.innerHTML = '';
+            
+            questao.alternativas.forEach((alternativa, index) => {
+                const isSelected = estado.respostas[questao.id] === index;
+                
+                const altElement = document.createElement('div');
+                altElement.className = `alternative ${isSelected ? 'selected' : ''}`;
+                altElement.addEventListener('click', () => selecionarResposta(questao.id, index));
+                
+                altElement.innerHTML = `
+                    <div class="alternative-letter">${String.fromCharCode(97 + index)})</div>
+                    <div class="alternative-text">${alternativa}</div>
+                    ${isSelected ? '<div class="alternative-check"><i class="fas fa-check-circle"></i></div>' : ''}
+                `;
+                
+                alternativesList.appendChild(altElement);
+            });
+            
+            // Atualizar botões de navegação
+            document.getElementById('prev-question-btn').disabled = estado.questaoAtual === 0;
+            
+            const respostaAtual = estado.respostas[questao.id];
+            document.getElementById('next-question-btn').disabled = respostaAtual === undefined && respostaAtual !== 0;
+            document.getElementById('select-alternative-warning').classList.toggle('hidden', respostaAtual !== undefined || respostaAtual === 0);
+            
+            // Atualizar texto do botão de próxima
+            if (estado.questaoAtual === questoes.length - 1) {
+                document.getElementById('next-question-btn').innerHTML = 'Finalizar <i class="fas fa-check"></i>';
+            } else {
+                document.getElementById('next-question-btn').innerHTML = 'Próxima <i class="fas fa-arrow-right"></i>';
+            }
+            
+            // Atualizar indicadores de questões
+            atualizarIndicadoresQuestoes();
+            
+            // Reiniciar timer da questão
+            estado.tempoQuestao = 180;
+            atualizarTimerQuestao();
+        }
+
+        function atualizarIndicadoresQuestoes() {
+            const indicatorsContainer = document.getElementById('question-indicators');
+            indicatorsContainer.innerHTML = '';
+            
+            questoes.forEach((questao, index) => {
+                const indicator = document.createElement('div');
+                indicator.className = `question-indicator ${
+                    index === estado.questaoAtual ? 'current' : 
+                    estado.respostas[questao.id] !== undefined ? 'answered' : 'unanswered'
+                }`;
+                indicator.textContent = index + 1;
+                indicator.addEventListener('click', () => pularParaQuestao(index));
+                
+                indicatorsContainer.appendChild(indicator);
+            });
+        }
+
+        function pularParaQuestao(index) {
+            estado.questaoAtual = index;
+            estado.tempoQuestao = 180;
+            atualizarInterface();
+        }
+
+        function selecionarResposta(questaoId, alternativaIndex) {
+            if (!estado.mostrarResultado) {
+                const tempoGasto = 180 - estado.tempoQuestao;
+                estado.respostas[questaoId] = alternativaIndex;
+                estado.temposPorQuestao[questaoId] = tempoGasto;
+                atualizarInterface();
+            }
+        }
+
+        function voltarQuestao() {
+            if (estado.questaoAtual > 0) {
+                estado.questaoAtual--;
+                estado.tempoQuestao = 180;
+                atualizarInterface();
+            }
+        }
+
+        function proximaQuestao() {
+            if (estado.questaoAtual < questoes.length - 1) {
+                estado.questaoAtual++;
+                estado.tempoQuestao = 180;
+                atualizarInterface();
+            } else {
+                finalizarQuiz();
+            }
+        }
+
+        function finalizarQuiz() {
+            estado.mostrarResultado = true;
+            atualizarInterface();
+        }
+
+        function reiniciarQuiz() {
+            estado.respostas = {};
+            estado.mostrarResultado = false;
+            estado.questaoAtual = 0;
+            estado.tempoQuestao = 180;
+            estado.tempoTotal = 0;
+            estado.tempoInicio = Date.now();
+            estado.temposPorQuestao = {};
+            atualizarInterface();
+        }
+
+        function mostrarResultado() {
+            const resultado = calcularResultado();
+            const porcentagem = (resultado.acertos / resultado.total * 100).toFixed(1);
+            
+            // Atualizar estatísticas
+            document.getElementById('result-score').textContent = `${resultado.acertos}/${resultado.total}`;
+            document.getElementById('result-percentage').textContent = `Aproveitamento: ${porcentagem}%`;
+            document.getElementById('correct-count').textContent = resultado.acertos;
+            document.getElementById('incorrect-count').textContent = resultado.erros;
+            document.getElementById('accuracy-rate').textContent = `${porcentagem}%`;
+            
+            // Atualizar feedback
+            const feedbackCard = document.getElementById('feedback-card');
+            if (porcentagem >= 80) {
+                feedbackCard.innerHTML = `
+                    <div class="feedback-emoji">🎉🏆🎓</div>
+                    <h3 class="feedback-title">EXCELENTE DESEMPENHO!</h3>
+                    <p class="feedback-text">Você está no caminho certo para a aprovação! Continue assim!</p>
+                `;
+            } else if (porcentagem >= 60) {
+                feedbackCard.innerHTML = `
+                    <div class="feedback-emoji">💪📚✨</div>
+                    <h3 class="feedback-title">BOM TRABALHO!</h3>
+                    <p class="feedback-text">Revise os erros e você estará pronto para o ENEM!</p>
+                `;
+            } else if (porcentagem >= 40) {
+                feedbackCard.innerHTML = `
+                    <div class="feedback-emoji">📖🎯💡</div>
+                    <h3 class="feedback-title">CONTINUE PRATICANDO!</h3>
+                    <p class="feedback-text">Estude mais a teoria e refaça as questões. Você consegue!</p>
+                `;
+            } else {
+                feedbackCard.innerHTML = `
+                    <div class="feedback-emoji">📚💪🔥</div>
+                    <h3 class="feedback-title">NÃO DESISTA!</h3>
+                    <p class="feedback-text">Revise os conteúdos básicos e pratique muito. O sucesso vem com dedicação!</p>
+                `;
+            }
+            
+            // Mostrar detalhes das questões
+            const questionsDetails = document.getElementById('questions-details');
+            questionsDetails.innerHTML = '';
+            
+            resultado.detalhes.forEach(detalhe => {
+                const detailElement = document.createElement('div');
+                detailElement.className = `question-detail ${
+                    !detalhe.respondida ? 'unanswered' : 
+                    detalhe.acertou ? 'correct' : 'incorrect'
+                }`;
+                
+                let statusIcon, statusText;
+                if (!detalhe.respondida) {
+                    statusIcon = '<i class="fas fa-question-circle"></i>';
+                    statusText = 'Não respondida';
+                } else if (detalhe.acertou) {
+                    statusIcon = '<i class="fas fa-check-circle"></i>';
+                    statusText = 'Correta';
+                } else {
+                    statusIcon = '<i class="fas fa-times-circle"></i>';
+                    statusText = 'Incorreta';
+                }
+                
+                detailElement.innerHTML = `
+                    <div class="question-header">
+                        <div class="question-info">
+                            <div class="question-number">Q${detalhe.questao.numero}</div>
+                            <div>
+                                <h4 class="question-title">${detalhe.questao.titulo}</h4>
+                                <span class="question-level">${detalhe.questao.nivel}</span>
+                            </div>
+                        </div>
+                        <div class="question-status">
+                            ${detalhe.respondida ? `
+                                <div class="timer-container">
+                                    <i class="fas fa-clock"></i>
+                                    <span>${formatarTempo(detalhe.tempoGasto)}</span>
+                                </div>
+                            ` : ''}
+                            ${statusIcon}
+                            <span>${statusText}</span>
+                        </div>
+                    </div>
+                    
+                    <p class="question-text">${detalhe.questao.enunciado}</p>
+                    
+                    <div class="alternatives">
+                        ${detalhe.questao.alternativas.map((alt, altIdx) => {
+                            const isCorreta = altIdx === detalhe.questao.correta;
+                            const isResposta = altIdx === detalhe.respostaUsuario;
+                            
+                            return `
+                                <div class="alternative ${isCorreta ? 'selected' : ''} ${isResposta && !isCorreta ? 'incorrect' : ''}">
+                                    <div class="alternative-letter">${String.fromCharCode(97 + altIdx)})</div>
+                                    <div class="alternative-text">${alt}</div>
+                                    ${isCorreta ? '<div class="alternative-check"><i class="fas fa-check-circle"></i></div>' : ''}
+                                    ${isResposta && !isCorreta ? '<div class="alternative-check"><i class="fas fa-times-circle"></i></div>' : ''}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="explanation">
+                        <div class="explanation-title">
+                            <i class="fas fa-book-open"></i> Resolução Completa:
+                        </div>
+                        <p>${detalhe.questao.explicacao}</p>
+                    </div>
+                `;
+                
+                questionsDetails.appendChild(detailElement);
+            });
+        }
+
+        function calcularResultado() {
+            let acertos = 0;
+            let erros = 0;
+            const detalhes = [];
+            
+            questoes.forEach(q => {
+                const acertou = estado.respostas[q.id] === q.correta;
+                if (estado.respostas[q.id] !== undefined) {
+                    if (acertou) acertos++;
+                    else erros++;
+                }
+                
+                detalhes.push({
+                    questao: q,
+                    respondida: estado.respostas[q.id] !== undefined,
+                    acertou,
+                    respostaUsuario: estado.respostas[q.id],
+                    tempoGasto: estado.temposPorQuestao[q.id] || 0
+                });
+            });
+            
+            return { acertos, erros, total: questoes.length, detalhes };
+        }
+
+        function formatarTempo(segundos) {
+            const mins = Math.floor(segundos / 60);
+            const secs = segundos % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function mostrarFormularioQuestao() {
+            estado.modoAdicionar = true;
+            estado.questaoEditando = null;
+            
+            // Limpar formulário
+            document.getElementById('question-title').value = '';
+            document.getElementById('question-level').value = 'Médio';
+            document.getElementById('question-text').value = '';
+            document.getElementById('question-explanation').value = '';
+            
+            // Reiniciar alternativas
+            const alternativesContainer = document.getElementById('alternatives-container');
+            alternativesContainer.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const altElement = document.createElement('div');
+                altElement.className = 'alternative-input';
+                altElement.innerHTML = `
+                    <div class="alternative-input-letter">${String.fromCharCode(97 + i)})</div>
+                    <input type="text" class="form-input alternative-input-field" id="alternative-${i}" placeholder="Alternativa ${String.fromCharCode(97 + i)}">
+                `;
+                alternativesContainer.appendChild(altElement);
+            }
+            
+            // Atualizar opções de alternativa correta
+            const correctAlternativeSelect = document.getElementById('correct-alternative');
+            correctAlternativeSelect.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${String.fromCharCode(97 + i)}) Alternativa ${i + 1}`;
+                correctAlternativeSelect.appendChild(option);
+            }
+            
+            // Atualizar botão de salvar
+            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-plus"></i> Adicionar Questão';
+            
+            atualizarInterface();
+        }
+
+        function inicializarFormularioAlternativas() {
+            // Esta função é chamada na inicialização para preparar o formulário
+            mostrarFormularioQuestao();
+        }
+
+        function cancelarFormulario() {
+            estado.modoAdicionar = false;
+            estado.questaoEditando = null;
+            atualizarInterface();
+        }
+
+        function salvarQuestao() {
+            const titulo = document.getElementById('question-title').value;
+            const nivel = document.getElementById('question-level').value;
+            const enunciado = document.getElementById('question-text').value;
+            const explicacao = document.getElementById('question-explanation').value;
+            
+            // Coletar alternativas
+            const alternativas = [];
+            for (let i = 0; i < 5; i++) {
+                const altValue = document.getElementById(`alternative-${i}`).value;
+                if (altValue.trim() === '') {
+                    alert('Por favor, preencha todas as alternativas!');
+                    return;
+                }
+                alternativas.push(altValue);
+            }
+            
+            const correta = parseInt(document.getElementById('correct-alternative').value);
+            
+            if (!titulo || !enunciado || !explicacao) {
+                alert('Por favor, preencha todos os campos obrigatórios!');
+                return;
+            }
+            
+            if (estado.questaoEditando) {
+                // Editar questão existente
+                const questaoIndex = questoes.findIndex(q => q.id === estado.questaoEditando);
+                if (questaoIndex !== -1) {
+                    questoes[questaoIndex] = {
+                        ...questoes[questaoIndex],
+                        titulo,
+                        nivel,
+                        enunciado,
+                        alternativas,
+                        correta,
+                        explicacao
+                    };
+                }
+            } else {
+                // Adicionar nova questão
+                const novaQuestao = {
+                    id: Date.now(),
+                    numero: questoes.length + 1,
+                    titulo,
+                    nivel,
+                    enunciado,
+                    alternativas,
+                    correta,
+                    explicacao
+                };
+                
+                questoes.push(novaQuestao);
+            }
+            
+            estado.modoAdicionar = false;
+            estado.questaoEditando = null;
+            atualizarInterface();
+        }
+
+        function editarQuestaoAtual() {
+            if (questoes.length === 0) return;
+            
+            const questao = questoes[estado.questaoAtual];
+            estado.modoAdicionar = true;
+            estado.questaoEditando = questao.id;
+            
+            // Preencher formulário com dados da questão
+            document.getElementById('question-title').value = questao.titulo;
+            document.getElementById('question-level').value = questao.nivel;
+            document.getElementById('question-text').value = questao.enunciado;
+            document.getElementById('question-explanation').value = questao.explicacao;
+            
+            // Preencher alternativas
+            for (let i = 0; i < 5; i++) {
+                document.getElementById(`alternative-${i}`).value = questao.alternativas[i] || '';
+            }
+            
+            // Definir alternativa correta
+            document.getElementById('correct-alternative').value = questao.correta;
+            
+            // Atualizar opções de alternativa correta
+            const correctAlternativeSelect = document.getElementById('correct-alternative');
+            correctAlternativeSelect.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${String.fromCharCode(97 + i)}) ${questao.alternativas[i] || `Alternativa ${i + 1}`}`;
+                correctAlternativeSelect.appendChild(option);
+            }
+            
+            // Atualizar botão de salvar
+            document.getElementById('save-question-btn').innerHTML = '<i class="fas fa-save"></i> Salvar Edição';
+            
+            atualizarInterface();
+        }
+
+        function excluirQuestaoAtual() {
+            if (questoes.length === 0) return;
+            
+            const questao = questoes[estado.questaoAtual];
+            
+            if (confirm('Tem certeza que deseja excluir esta questão?')) {
+                // Remover questão
+                questoes = questoes.filter(q => q.id !== questao.id);
+                
+                // Renumerar questões
+                questoes.forEach((q, idx) => {
+                    q.numero = idx + 1;
+                });
+                
+                // Remover resposta da questão excluída
+                delete estado.respostas[questao.id];
+                
+                // Ajustar questão atual se necessário
+                if (estado.questaoAtual >= questoes.length) {
+                    estado.questaoAtual = Math.max(0, questoes.length - 1);
+                }
+                
+                atualizarInterface();
+            }
+        }
+    </script>
+</body>
+</html>
